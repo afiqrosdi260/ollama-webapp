@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+redis
+python-dotenv
+pydantic-settings
+httpx
+python-multipart
+pdf2image
+Pillow
+

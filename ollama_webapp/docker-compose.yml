@@ -1,0 +1,40 @@
+services:
+  # 1. Redis Database
+  redis:
+    image: redis:alpine
+    container_name: ollama_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    restart: always
+
+  # 2. FastAPI Backend
+  backend:
+    build: ./backend
+    container_name: ollama_backend
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+    env_file:
+      - ./backend/.env
+    environment:
+      - REDIS_HOST=redis
+      - REDIS_PORT=6379
+    volumes:
+      - ./backend:/app/backend  # Hot-reload for dev (optional)
+      - ./backend/uploads:/app/uploads
+      - ./backend/temp:/app/temp
+
+  # 3. Vue Frontend
+  frontend:
+    build: ./frontend
+    container_name: ollama_frontend
+    ports:
+      - "5174:80"  # Maps localhost:5173 to Nginx port 80
+    depends_on:
+      - backend
+
+volumes:
+  redis_data:
